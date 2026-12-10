@@ -1,17 +1,16 @@
-name: Daily Hansopyeong Update
+name: Auto Format Fortune
 
 on:
-  schedule:
-    # 매일 한국시간(KST) 새벽 5시 10분 (UTC 20:10) 자동 실행
-    - cron: '10 20 * * *'
-  # 수동으로도 언제든 'Run workflow' 버튼 눌러 테스트 가능!
+  push:
+    paths:
+      - 'raw_fortune.txt'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  update-fortune:
+  format-fortune:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -22,10 +21,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install dependencies
-        run: pip install requests beautifulsoup4
-
-      - name: Run crawler
+      - name: Parse raw_fortune.txt to fortune.json
         run: python crawler.py
 
       - name: Commit and push fortune.json
@@ -33,5 +29,5 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
           git add fortune.json
-          git diff --quiet && git diff --staged --quiet || git commit -m "Update daily fortune"
+          git diff --quiet && git diff --staged --quiet || git commit -m "Update formatted fortune"
           git push
